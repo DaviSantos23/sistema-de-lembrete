@@ -1,0 +1,84 @@
+name: CI/CD Sistema de Lembretes
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-backend:
+    name: Build e Testes - Backend (.NET 9)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend
+    
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Restaurar dependências
+        run: dotnet restore
+
+      - name: Compilar o projeto (Build)
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Executar Testes de Unidade e Integração (xUnit)
+        run: dotnet test ../tests/backend/Backend.Tests/Backend.Tests.csproj --no-build --verbosity normal
+
+  build-frontend:
+    name: Build e Testes - Frontend (React)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./frontend
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Executar Testes de Unidade (Jest)
+        run: npm test -- --passWithNoTests
+
+      - name: Compilar o projeto (Build)
+        run: npm run build
+
+  acceptance-test:
+    name: Testes de Aceitação
+    needs: [build-backend, build-frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+      
+      - name: Placeholder para Teste de Aceitação
+        run: |
+          echo "Insira aqui a execução da ferramenta de testes de aceitação (ex: Cypress, Selenium ou Playwright)."
+          echo "Como os testes de unidade passaram, o sistema está pronto para validação de ponta a ponta."
+
+  deploy:
+    name: Lançamento e Implantação
+    needs: acceptance-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Simular execução do script de implantação
+        run: |
+          chmod +x ./deploy.sh
+          echo "Simulando deploy em ambiente de produção (Container Docker)..."
+          # ./deploy.sh (Descomente se for rodar o script em um runner auto-hospedado)

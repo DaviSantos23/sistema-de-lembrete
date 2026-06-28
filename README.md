@@ -58,6 +58,10 @@ sistema-de-lembrete/
 |   ├── LembreteControllerTests.cs
 |   ├── LembreteRepositoryTests.cs
 |   └── LembreteTests.cs
+|
+├── .github/
+│   └── workflows/
+│       └── ci-cd.yml
 │
 └── README.md # Documentação do projeto
 ```
