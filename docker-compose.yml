@@ -1,43 +1,35 @@
 services:
-
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
     container_name: lembretes-sqlserver
-
     environment:
       ACCEPT_EULA: "Y"
-      SA_PASSWORD: "SenhaForte123!"
-
+      MSSQL_SA_PASSWORD: "SenhaForte123!" # <-- Corrigido para a versão 2022
     ports:
       - "1433:1433"
-
     volumes:
       - sql_data:/var/opt/mssql
 
   backend:
     build:
       context: ./backend
-
     container_name: lembretes-backend
-
     depends_on:
       - sqlserver
-
     environment:
+      # Sobrescreve o appsettings.json dos colegas automaticamente
       ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=LembretesDb;User Id=sa;Password=SenhaForte123!;TrustServerCertificate=True"
-
     ports:
       - "8080:8080"
 
   frontend:
     build:
       context: ./frontend
-
     container_name: lembretes-frontend
-
     depends_on:
       - backend
-
+    # Esta linha injeta a flag --host no Vite sem alterar o package.json do colega
+    command: npm run dev -- --host
     ports:
       - "5173:5173"
 
